@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健身打卡</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Bmob REST API (无SDK) -->
+</head>
+<body>
+    <!-- 登录页面 -->
+    <div class="login-page" id="loginPage">
+        <div class="login-card">
+            <div class="login-logo">💪</div>
+            <h1 class="login-title">健身打卡</h1>
+            <p class="login-subtitle">记录每一次进步</p>
+            <div class="login-form">
+                <input type="email" class="login-input" id="emailInput" placeholder="邮箱">
+                <input type="password" class="login-input" id="passwordInput" placeholder="密码">
+                <button class="login-btn" id="loginBtn">登录</button>
+                <button class="register-btn" id="registerBtn">注册</button>
+            </div>
+            <p class="login-tip" id="loginTip"></p>
+        </div>
+    </div>
+
+    <div class="app" id="mainApp" style="display: none;">
+        <!-- 顶部导航 -->
+        <header class="top-nav">
+            <div class="nav-brand">
+                <span class="brand-icon">💪</span>
+                <span class="brand-text">健身打卡</span>
+                <span class="user-email" id="userEmail"></span>
+                <button class="logout-btn" id="logoutBtn">退出</button>
+            </div>
+            <nav class="nav-tabs">
+                <button class="nav-tab active" data-tab="today"><span>今日</span></button>
+                <button class="nav-tab" data-tab="calendar"><span>日历</span></button>
+                <button class="nav-tab" data-tab="rank"><span>排行</span></button>
+                <button class="nav-tab" data-tab="records"><span>记录</span></button>
+                <button class="nav-tab" data-tab="settings"><span>设置</span></button>
+            </nav>
+        </header>
+
+        <!-- 主内容 -->
+        <main class="main-content">
+            <!-- 今日页面 -->
+            <section class="page active" id="today">
+                <div class="greeting-section">
+                    <h1 class="greeting" id="greetingText">早上好</h1>
+                    <p class="greeting-sub">今天也要加油训练 💪</p>
+                </div>
+
+                <!-- 今日训练卡片 -->
+                <div class="today-card" id="todayCard">
+                    <div class="today-card-header">
+                        <div class="today-label">
+                            <span class="day-badge" id="dayBadge">周一</span>
+                            <span class="today-title" id="todayTitle">胸部训练</span>
+                        </div>
+                        <span class="today-status" id="todayStatus">未开始</span>
+                    </div>
+                    <div class="today-exercises" id="todayExercises"></div>
+                </div>
+
+                <!-- 打卡按钮 -->
+                <div class="checkin-area">
+                    <button class="checkin-btn" id="checkinBtn">
+                        <span class="checkin-icon" id="checkinIcon">✓</span>
+                        <span class="checkin-label" id="checkinLabel">完成训练</span>
+                    </button>
+                    <p class="checkin-tip" id="checkinTip">点击按钮记录今日打卡</p>
+                </div>
+
+                <!-- 快速打卡（简化版） -->
+                <div class="quick-checkin-section">
+                    <h3 class="section-title">快速打卡</h3>
+                    <button class="add-record-btn" id="addRecordBtn">
+                        <span class="add-icon">+</span>
+                        <span>添加训练记录</span>
+                    </button>
+                </div>
+
+                <!-- 今日训练记录 -->
+                <div class="today-records" id="todayRecordsSection">
+                    <h3 class="section-title">今日训练详情</h3>
+                    <div class="records-list" id="todayRecordsList">
+                        <div class="records-empty-small">暂无训练记录</div>
+                    </div>
+                </div>
+
+                <!-- 统计概览 -->
+                <div class="stats-overview">
+                    <div class="stat-ring-card">
+                        <div class="stat-ring">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="ring-bg" cx="60" cy="60" r="52"/>
+                                <circle class="ring-fill" cx="60" cy="60" r="52" id="rateRing"/>
+                            </svg>
+                            <div class="ring-text">
+                                <span class="ring-value" id="weekRate">0</span>
+                                <span class="ring-unit">%</span>
+                            </div>
+                        </div>
+                        <div class="stat-ring-label">本周打卡率</div>
+                    </div>
+                    <div class="stat-list">
+                        <div class="stat-row">
+                            <span class="stat-row-label">连续打卡</span>
+                            <span class="stat-row-value"><span id="streakCount">0</span> 天</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-row-label">总训练天数</span>
+                            <span class="stat-row-value"><span id="totalDays">0</span> 天</span>
+                        </div>
+                        <div class="stat-row">
+                            <span class="stat-row-label">本月打卡</span>
+                            <span class="stat-row-value"><span id="monthDays">0</span> 天</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 日历页面 -->
+            <section class="page" id="calendar">
+                <div class="section-header">
+                    <h2>打卡日历</h2>
+                </div>
+                <div class="calendar-card">
+                    <div class="calendar-header">
+                        <button class="cal-btn" id="prevMonth">‹</button>
+                        <span class="cal-month" id="calMonth">2024年4月</span>
+                        <button class="cal-btn" id="nextMonth">›</button>
+                    </div>
+                    <div class="calendar-weekdays">
+                        <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                    </div>
+                    <div class="calendar-grid" id="calGrid"></div>
+                </div>
+                <div class="calendar-summary" id="calSummary">
+                    <span>本月已训练 <strong id="calMonthCount">0</strong> 天</span>
+                </div>
+            </section>
+
+            <!-- 训练计划页面 -->
+            <section class="page" id="plan">
+                <div class="section-header">
+                    <h2>每周训练计划</h2>
+                    <p class="section-subtitle">合理休息，效率更高</p>
+                </div>
+                <div class="week-view" id="weekView"></div>
+                <div class="plan-tips-card">
+                    <h3>增肌小贴士</h3>
+                    <ul class="tips-list">
+                        <li>每组训练后休息 60-90 秒</li>
+                        <li>每天摄入蛋白质：体重kg × 1.6~2g</li>
+                        <li>保证 7-8 小时优质睡眠</li>
+                        <li>训练后补充碳水帮助恢复</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- 打卡记录页面 -->
+            <section class="page" id="records">
+                <div class="section-header">
+                    <h2>打卡记录</h2>
+                </div>
+                <div class="records-list" id="recordsList">
+                    <div class="records-empty">
+                        <span class="empty-icon">📝</span>
+                        <p>还没有打卡记录</p>
+                        <p class="empty-sub">开始你的第一次训练吧</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 排行榜页面 -->
+            <section class="page" id="rank">
+                <div class="section-header">
+                    <h2>打卡排行榜</h2>
+                    <p class="section-subtitle">连续打卡天数 Top 10</p>
+                </div>
+                <div class="rank-list" id="rankList">
+                    <div class="rank-loading">加载中...</div>
+                </div>
+            </section>
+
+            <!-- 设置页面 -->
+            <section class="page" id="settings">
+                <div class="section-header">
+                    <h2>个人设置</h2>
+                    <p class="section-subtitle">完善信息让计算更准确</p>
+                </div>
+
+                <div class="settings-card">
+                    <h3 class="settings-group-title">基本信息</h3>
+
+                    <div class="settings-row">
+                        <label class="settings-label">昵称</label>
+                        <input type="text" class="settings-input" id="settingsNickname" placeholder="排行榜显示的名称" style="width: 160px;">
+                    </div>
+                    <p class="nickname-tip" id="nicknameTip">每月可修改一次</p>
+
+                    <div class="settings-row">
+                        <label class="settings-label">性别</label>
+                        <div class="gender-select">
+                            <button class="gender-btn active" data-gender="male">男</button>
+                            <button class="gender-btn" data-gender="female">女</button>
+                        </div>
+                    </div>
+
+                    <div class="settings-row">
+                        <label class="settings-label">体重 (kg)</label>
+                        <input type="number" class="settings-input" id="settingsWeight" placeholder="70" min="30" max="200">
+                    </div>
+
+                    <div class="settings-row">
+                        <label class="settings-label">身高 (cm)</label>
+                        <input type="number" class="settings-input" id="settingsHeight" placeholder="170" min="100" max="250">
+                    </div>
+
+                    <div class="settings-row">
+                        <label class="settings-label">训练经验</label>
+                        <select class="settings-select" id="settingsExperience">
+                            <option value="0">新手（&lt;1年）</option>
+                            <option value="1">中级（1-3年）</option>
+                            <option value="3">高级（&gt;3年）</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3 class="settings-group-title">身体数据</h3>
+                    <div class="bmi-display">
+                        <div class="bmi-value" id="bmiValue">--</div>
+                        <div class="bmi-label">BMI 指数</div>
+                        <div class="bmi-range" id="bmiRange">--</div>
+                    </div>
+                </div>
+
+                <div class="settings-card">
+                    <h3 class="settings-group-title">记录体重</h3>
+                    <div class="weight-record-row">
+                        <input type="number" class="settings-input" id="todayWeightInput" placeholder="今日体重(kg)" min="30" max="200">
+                        <button class="record-weight-btn" id="recordWeightBtn">记录</button>
+                    </div>
+                    <p class="weight-tip">记录今日体重，用于更准确的强度计算</p>
+                    <div class="weight-history" id="weightHistory"></div>
+                </div>
+
+                <div class="settings-card">
+                    <h3 class="settings-group-title">数据管理</h3>
+                    <button class="settings-danger-btn" id="clearDataBtn">清除所有数据</button>
+                </div>
+
+                <button class="save-settings-btn" id="saveSettingsBtn">保存设置</button>
+            </section>
+        </main>
+
+        <!-- 添加记录弹窗 -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>添加训练记录</h3>
+                    <button class="modal-close" id="modalClose">×</button>
+                </div>
+                <div class="modal-body">
+                    <!-- 步骤1：选择部位 -->
+                    <div class="modal-step active" id="step1">
+                        <p class="step-label">选择训练部位</p>
+                        <div class="category-grid" id="categoryGrid">
+                            <button class="category-btn" data-category="chest">
+                                <span class="cat-icon">🫁</span>
+                                <span>胸部</span>
+                            </button>
+                            <button class="category-btn" data-category="back">
+                                <span class="cat-icon">🔙</span>
+                                <span>背部</span>
+                            </button>
+                            <button class="category-btn" data-category="shoulder">
+                                <span class="cat-icon">💪</span>
+                                <span>肩部</span>
+                            </button>
+                            <button class="category-btn" data-category="legs">
+                                <span class="cat-icon">🦵</span>
+                                <span>腿部</span>
+                            </button>
+                            <button class="category-btn" data-category="arms">
+                                <span class="cat-icon">💪</span>
+                                <span>手臂</span>
+                            </button>
+                            <button class="category-btn" data-category="core">
+                                <span class="cat-icon">🔥</span>
+                                <span>核心</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步骤2：选择动作 -->
+                    <div class="modal-step" id="step2">
+                        <p class="step-label">选择具体动作</p>
+                        <div class="exercise-list" id="exerciseList"></div>
+                        <button class="back-btn" id="backToCategory">← 返回选择部位</button>
+                    </div>
+
+                    <!-- 步骤3：记录组数 -->
+                    <div class="modal-step" id="step3">
+                        <p class="step-label">记录完成组数</p>
+                        <div class="selected-exercise" id="selectedExercise"></div>
+                        <div class="bodyweight-toggle">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="bodyweightToggle">
+                                <span class="toggle-switch"></span>
+                                <span class="toggle-text">自重训练</span>
+                            </label>
+                        </div>
+                        <div class="sets-input-area">
+                            <div class="set-input-row" id="setsContainer">
+                                <div class="set-input-item">
+                                    <span class="set-num">第1组</span>
+                                    <input type="number" class="weight-input" placeholder="重量(kg)" min="0" max="500" id="weightInput">
+                                    <input type="number" class="reps-input" placeholder="次数" min="1" max="30" id="repsInput">
+                                </div>
+                            </div>
+                            <div class="add-set-btns">
+                                <button class="add-set-btn" id="addSetBtn">+ 添加组</button>
+                                <button class="remove-set-btn" id="removeSetBtn">- 减少组</button>
+                            </div>
+                        </div>
+                        <button class="save-record-btn" id="saveRecordBtn">保存记录</button>
+                        <button class="back-btn" id="backToExercise">← 返回选择动作</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
